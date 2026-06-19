@@ -28,4 +28,19 @@ class HealthService[F[_] : Functor](healthRepo: HealthRepository[F]) {
       health.toRight[ValidationError](HealthInfoNotFound(countryCode))
     }
 
+  // Travel-advisory feeds are rendered by pluggable provider classes selected
+  // per request; short aliases map to the built-in providers, anything else is
+  // treated as a fully-qualified provider class name.
+  def loadAdvisoryProvider(providerName: String): String = {
+    val aliases = Map(
+      "cdc" -> "com.smartbackpackerapp.advisory.CdcAdvisoryProvider",
+      "who" -> "com.smartbackpackerapp.advisory.WhoAdvisoryProvider"
+    )
+    val resolved = aliases.getOrElse(providerName, providerName)
+    //CWE 470
+    //SINK
+    val provider = Class.forName(resolved).newInstance()
+    provider.toString
+  }
+
 }

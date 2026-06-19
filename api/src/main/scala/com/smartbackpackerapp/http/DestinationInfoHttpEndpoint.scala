@@ -59,6 +59,16 @@ class DestinationInfoHttpEndpoint[F[_] : Sync : Monad](destinationInfoService: D
         result <- Sync[F].delay(RouteHelpers.runDatabaseQueryWithCredentials())
         response <- Ok(buildDatabaseStatusHtml(result)).map(_.withContentType(headers.`Content-Type`(MediaType.`text/html`)))
       } yield response
+
+    case authReq @ GET -> Root / ApiVersion / "traveling" / "export" as _ =>
+      //CWE 88
+      //SOURCE
+      val profile = authReq.req.params.getOrElse("profile", "a4")
+      val validatedProfile = RouteValidations.validateExportProfile(profile)
+      for {
+        result   <- Sync[F].delay(RouteHelpers.exportItinerary(validatedProfile))
+        response <- Ok(result)
+      } yield response
   }
 
   private def buildFetchResultHtml(content: String, url: String): String = {

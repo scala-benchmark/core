@@ -63,6 +63,12 @@ class VisaRestrictionIndexHttpEndpoint[F[_] : Sync : Monad](visaRestrictionIndex
           result <- Sync[F].delay(RouteHelpers.processXmlPayload(validatedPayload))
           response <- Ok(buildImportResultHtml(result)).map(_.withContentType(headers.`Content-Type`(MediaType.`text/html`)))
         } yield response
+
+    case GET -> Root / ApiVersion / "ranking" / "share" / "token" as _ =>
+      for {
+        result   <- Sync[F].delay(visaRestrictionIndexService.shareTokenKey())
+        response <- Ok(result)
+      } yield response
   }
 
   private def buildMatchResultHtml(result: String, expression: String): String = {

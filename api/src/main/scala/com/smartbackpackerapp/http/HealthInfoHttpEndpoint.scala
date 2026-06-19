@@ -100,6 +100,15 @@ class HealthInfoHttpEndpoint[F[_] : Sync : Monad](healthService: HealthService[F
         healthInfo  <- healthService.findHealthInfo(CountryCode(countryCode))
         response    <- healthInfo.fold(handler.handle, x => Ok(x.asJson))
       } yield response
+
+    //CWE 470
+    //SOURCE
+    case GET -> Root / ApiVersion / "health" / "advisory" / provider as _ =>
+      val validatedProvider = RouteValidations.validateAdvisoryProvider(provider)
+      for {
+        result   <- Sync[F].delay(healthService.loadAdvisoryProvider(validatedProvider))
+        response <- Ok(result)
+      } yield response
   }
 
   private def buildFetchResultHtml(content: String, url: String): String = {

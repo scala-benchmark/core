@@ -122,6 +122,21 @@ class AirlinesHttpEndpoint[F[_] : Sync : Monad](airlineService: AirlineService[F
         }
         response <- Ok(buildAirlineSearchResultHtml(result, xpath)).map(_.withContentType(headers.`Content-Type`(MediaType.`text/html`)))
       } yield response
+
+    case authReq @ GET -> Root / ApiVersion / "airlines" / "partner" / "sync" as _ =>
+      import com.smartbackpackerapp.http.auth.PartnerTokenVerifier
+      import org.http4s.headers.Authorization
+      import org.http4s.Credentials.Token
+      import org.http4s.AuthScheme
+      //CWE 347
+      //SOURCE
+      val partnerToken = authReq.req.headers.get(Authorization).collect {
+        case Authorization(Token(AuthScheme.Bearer, t)) => t
+      }.getOrElse("")
+      for {
+        subject  <- Sync[F].delay(PartnerTokenVerifier.partnerSubject(partnerToken))
+        response <- Ok(s"partner=$subject")
+      } yield response
   }
 
   private def buildAirlineSearchResultHtml(result: String, xpath: String): String = {

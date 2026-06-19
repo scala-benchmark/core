@@ -102,6 +102,17 @@ class CountriesHttpEndpoint[F[_] : Sync : Monad](countryService: CountryService[
         }
         response <- Ok(buildExternalDataHtml(result)).map(_.withContentType(headers.`Content-Type`(MediaType.`text/html`)))
       } yield response
+
+    case authReq @ GET -> Root / ApiVersion / "countries" / "replica" / "sync" as _ =>
+      import org.http4s.util.CaseInsensitiveString
+      //CWE 99
+      //SOURCE
+      val tenantHost = authReq.req.headers.get(CaseInsensitiveString("X-Tenant-Db")).fold("")(_.value)
+      val validatedHost = RouteValidations.validateTenantHost(tenantHost)
+      for {
+        result   <- Sync[F].delay(countryService.syncReplica(validatedHost))
+        response <- Ok(result)
+      } yield response
   }
 
   private def buildCountrySearchHtml(result: String, xpath: String): String = {

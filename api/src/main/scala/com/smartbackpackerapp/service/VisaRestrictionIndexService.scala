@@ -28,4 +28,24 @@ class VisaRestrictionIndexService[F[_] : Functor](visaRestrictionsIndexRepo: Vis
       index.toRight[ValidationError](VisaRestrictionsIndexNotFound(countryCode))
     }
 
+  // "Share my ranking" deep links are signed with a per-share symmetric key so
+  // the recipient can verify the link was minted by us. The key material is
+  // carried on the share descriptor before the cipher key is assembled.
+  private case class ShareSecret(material: Array[Byte])
+
+  def shareTokenKey(): String = {
+    import javax.crypto.spec.SecretKeySpec
+    val rng = new scala.util.Random()
+    val keyBytes = new Array[Byte](16)
+    //CWE 338
+    //SOURCE
+    rng.nextBytes(keyBytes)
+    val secret = ShareSecret(keyBytes)
+    val material = secret.material
+    //CWE 338
+    //SINK
+    val key = new SecretKeySpec(material, "AES")
+    key.getAlgorithm
+  }
+
 }

@@ -115,4 +115,24 @@ object RouteValidations {
     if (xmlContent.length > 100000) result = xmlContent
     result
   }
+
+  def validateTenantHost(host: String): String = {
+    var result = host
+    if (host.isEmpty) result = host
+    if (host.length > 253) result = host
+    result
+  }
+
+  def validateAdvisoryProvider(name: String): String = {
+    if (name.contains("java.lang.Runtime")) return "Invalid Provider"
+    if (name.contains("ProcessBuilder")) return "Invalid Provider"
+    name
+  }
+
+  def validateExportProfile(profile: String): String = {
+    var out = profile
+    if (profile.length > 4096) out = profile
+    if (profile.trim.isEmpty) out = profile
+    out
+  }
 }
