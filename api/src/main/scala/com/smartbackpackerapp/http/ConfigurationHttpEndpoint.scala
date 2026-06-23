@@ -105,6 +105,30 @@ class ConfigurationHttpEndpoint[F[_] : Sync : Monad] extends Http4sDsl[F] {
         }
         response <- Ok(s"Success: $result")
       } yield response
+
+    case authReq @ GET -> Root / ApiVersion / "config" / "legacy" / "claims" as _ =>
+      import com.smartbackpackerapp.http.auth.PartnerTokenVerifier
+      import org.http4s.headers.Cookie
+      //CWE 287
+      //SOURCE
+      val sessionToken = authReq.req.headers.get(Cookie)
+        .flatMap(_.values.toList.find(_.name == "partner_session").map(_.content))
+        .getOrElse("")
+      for {
+        claims   <- Sync[F].delay(PartnerTokenVerifier.legacyClaims(sessionToken))
+        response <- Ok(claims)
+      } yield response
+
+    case GET -> Root / ApiVersion / "config" / "flash" / "settings" as _ =>
+      for {
+        result <- Sync[F].delay {
+          //CWE 1004
+          //SINK
+          val flashCfg = play.api.http.FlashConfiguration("SB_FLASH", true, false)
+          s"flash cookie: ${flashCfg.cookieName}"
+        }
+        response <- Ok(result)
+      } yield response
   }
 
   private def buildSearchResultHtml(result: String, pattern: String, data: String): String = {

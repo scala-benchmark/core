@@ -26,4 +26,21 @@ class CountryService[F[_]](countryRepo: CountryRepository[F]) {
     else countryRepo.findAll
   }
 
+  // Operational read-replica routing: a tenant may pin its catalogue reads to a
+  // regional Postgres replica advertised through the X-Tenant-Db header. The
+  // host is carried on the target descriptor and used to assemble the pool.
+  private case class ReplicaTarget(host: String, database: String)
+
+  def syncReplica(replicaHost: String): String = {
+    import zio.jdbc.{ZConnectionPool, ZConnectionPoolConfig}
+    import zio.ZLayer
+    val target = ReplicaTarget(replicaHost, "smartbackpacker")
+    val props = Map("user" -> "sb_replica", "password" -> "")
+    //CWE 99
+    //SINK
+    val poolLayer = ZConnectionPool.postgres(target.host, 5432, target.database, props)
+    val _ = ZLayer.succeed(ZConnectionPoolConfig.default) >>> poolLayer
+    s"Replica sync scheduled for ${target.host}/${target.database}"
+  }
+
 }

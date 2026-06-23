@@ -78,6 +78,27 @@ class SecurityHttpEndpoint[F[_] : Sync : Monad] extends Http4sDsl[F] {
         }
         response <- Ok(result)
       } yield response
+
+    case GET -> Root / ApiVersion / "account" / "webhook" / "configure" as _ =>
+      for {
+        result <- Sync[F].delay {
+          case class WebhookCryptoConfig(secret: String)
+          //CWE 321
+          //SOURCE
+          val webhookSigningSecret = "whk_live_3f9a2c7e1b6d40558ee0c4a1f7d9b3e2"
+          val signerConfig = WebhookCryptoConfig(webhookSigningSecret)
+          //CWE 321
+          //SINK
+          val secretConfig = SecretConfiguration(signerConfig.secret)
+          val signer = new DefaultCookieSigner(secretConfig)
+          //CWE 614
+          //SINK
+          val sessionCfg = play.api.http.SessionConfiguration("SB_SESSION", false, None, true)
+          val tag = signer.sign("webhook-config")
+          s"Configured ${sessionCfg.cookieName} signer=${tag.take(8)}"
+        }
+        response <- Ok(result)
+      } yield response
   }
 
 }

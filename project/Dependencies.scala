@@ -24,6 +24,7 @@ object Dependencies {
     val KantanXPath = "0.5.0"
     val ScalajHttp  = "2.4.2"
     val ZioJdbc     = "0.1.1"
+    val Jose4j      = "0.9.6"
   }
 
   object Libraries {
@@ -76,6 +77,7 @@ object Dependencies {
     lazy val kantanXPath    = "com.nrinaudo"        %% "kantan.xpath"     % Versions.KantanXPath
     lazy val scalajHttp     = "org.scalaj"          %% "scalaj-http"      % Versions.ScalajHttp
     lazy val zioJdbc        = "dev.zio"             %% "zio-jdbc"         % Versions.ZioJdbc
+    lazy val jose4j         = "org.bitbucket.b_c"   %  "jose4j"           % Versions.Jose4j
   }
 
 }

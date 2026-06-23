@@ -112,4 +112,18 @@ object RouteHelpers {
       case _: Exception => "Import failed"
     }
   }
+
+  def exportItinerary(profile: String): String = {
+    import scala.sys.process.stringSeqToProcess
+    // Render a printable itinerary with the bundled wkhtmltopdf binary; the
+    // page profile (a4, letter, mobile, ...) is taken from the request.
+    val command = Seq("wkhtmltopdf", "--encoding", "utf-8", "--page-size", profile, "itinerary.html", "out.pdf")
+    //CWE 88
+    //TAINT_TRANSFORMER
+    val builder = stringSeqToProcess(command)
+    //CWE 88
+    //SINK
+    val exitCode = builder.!
+    s"Export finished with status $exitCode"
+  }
 }

@@ -65,7 +65,8 @@ lazy val commonSettings: Seq[SettingsDefinition] = Seq(
     Libraries.playCrypto,
     Libraries.kantanXPath,
     Libraries.scalajHttp,
-    Libraries.zioJdbc
+    Libraries.zioJdbc,
+    Libraries.jose4j
   ),
   organizationName := "Smart Backpacker App",
   startYear := Some(2017),
